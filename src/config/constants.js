@@ -40,11 +40,13 @@ export const PORTALS = {
 
 export const CRAFT_DISCIPLINES = [
   { id: 'all', label: 'All Crafts' },
-  { id: 'textiles', label: 'Textiles & Weaves', tag: 'Kanchipuram Silk' },
-  { id: 'sculpture', label: 'Bronze & Stone', tag: 'Swamimalai Bronze' },
-  { id: 'paintings', label: 'Tanjore Paintings', tag: '22k Gold Gilding' },
-  { id: 'woodwork', label: 'Chettinad Woodcraft', tag: 'Carved Teak' },
-  { id: 'pottery', label: 'Terracotta & Clay', tag: 'Manamadurai Clay' },
+  { id: 'paintings', label: 'Paintings & Fine Art', tag: '22k Gold & Folk Canvas' },
+  { id: 'silk', label: 'Handloom Silks & Sarees', tag: 'Kanchipuram & Banarasi Brocades' },
+  { id: 'metalcraft', label: 'Metalcraft & Bronze', tag: 'Swamimalai Bronze & Bidriware' },
+  { id: 'woodwork', label: 'Woodcraft & Toys', tag: 'Sandalwood & Channapatna Toys' },
+  { id: 'pottery', label: 'Pottery & Sculpture', tag: 'Blue Pottery & Stone Sculpture' },
+  { id: 'embroidery', label: 'Embroidery & Needlework', tag: 'Kutch Mirrorwork & Phulkari' },
+  { id: 'crafts', label: 'Eco Natural Crafts', tag: 'Bamboo, Cane & Palm Leaf' },
 ];
 
 export const HERITAGE_PACKAGING_COST = 500;
