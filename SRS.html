@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRS — GLIMMER: Local Artisan Marketplace with Storytelling UI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #FAF7F2;
+    --fg: #2C2417;
+    --muted: #7A6E5D;
+    --accent: #B85C2F;
+    --accent-light: #E8D5C0;
+    --card: #FFFFFF;
+    --border: #D6CBBA;
+    --table-header: #3E2F1E;
+    --table-header-fg: #FAF7F2;
+    --table-alt: #F5F0E8;
+    --cover-bg: #2C2417;
+    --cover-fg: #FAF7F2;
+    --cover-accent: #C8874D;
+    --success: #2D6A4F;
+    --error: #B91C1C;
+    --warning: #92400E;
+    --phase-1: #8B3A15;
+    --phase-2: #A0522D;
+    --phase-3: #B85C2F;
+    --phase-4: #92400E;
+    --phase-5: #5E3F22;
+    --phase-6: #3E6B48;
+    --phase-7: #2D6A4F;
+    --phase-8: #1A5276;
+    --phase-9: #2C2417;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--fg);line-height:1.7;font-size:14px}
+
+  .download-bar{position:fixed;top:0;left:0;right:0;z-index:9999;background:var(--cover-bg);color:var(--cover-fg);display:flex;align-items:center;justify-content:space-between;padding:10px 24px;box-shadow:0 4px 20px rgba(0,0,0,0.3)}
+  .download-bar .left{display:flex;align-items:center;gap:12px}
+  .download-bar .left i{font-size:18px;color:var(--cover-accent)}
+  .download-bar .left span{font-weight:600;font-size:13px}
+  .download-bar .right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+  .btn-action{display:inline-flex;align-items:center;gap:7px;border:none;padding:9px 20px;border-radius:6px;font-family:'Source Sans 3',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.3px;text-decoration:none}
+  .btn-action:hover{transform:translateY(-1px)}
+  .btn-action:active{transform:translateY(0)}
+  .btn-action:disabled{opacity:.5;pointer-events:none;cursor:not-allowed;transform:none}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:#9E4A22;box-shadow:0 4px 12px rgba(184,92,47,.4)}
+  .btn-secondary{background:transparent;color:var(--cover-accent);border:1.5px solid var(--cover-accent)}
+  .btn-secondary:hover{background:rgba(200,135,77,.12)}
+  .btn-action.loading i{animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);z-index:10000;padding:14px 28px;border-radius:8px;font-size:14px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.25);transition:transform .4s cubic-bezier(.16,1,.3,1);max-width:90vw;text-align:center;display:flex;align-items:center;gap:10px}
+  .toast.visible{transform:translateX(-50%) translateY(0)}
+  .toast.success{background:var(--success);color:#fff}
+  .toast.error{background:var(--error);color:#fff}
+  .toast.info{background:var(--cover-bg);color:var(--cover-fg);border:1px solid var(--border)}
+
+  .fallback-panel{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;padding:20px}
+  .fallback-panel.open{display:flex}
+  .fallback-card{background:var(--card);border-radius:12px;padding:32px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.3);color:var(--fg)}
+  .fallback-card h3{font-family:'Crimson Pro',serif;font-size:22px;margin-bottom:16px;color:var(--accent)}
+  .fallback-card ol{margin:12px 0 20px 20px}
+  .fallback-card li{margin-bottom:10px;font-size:14px;line-height:1.6}
+  .fallback-card li strong{color:var(--accent)}
+  .fallback-card kbd{background:#EDE6D8;padding:2px 8px;border-radius:4px;font-size:12px;font-family:monospace;border:1px solid var(--border)}
+  .fallback-card .close-btn{width:100%;padding:10px;border:2px solid var(--border);background:transparent;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;color:var(--muted);transition:all .2s}
+  .fallback-card .close-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+  #pdf-content{max-width:900px;margin:72px auto 60px;padding:0 20px}
+
+  .cover-page{background:var(--cover-bg);color:var(--cover-fg);padding:72px 56px;border-radius:12px;margin-bottom:36px;text-align:center;position:relative;overflow:hidden}
+  .cover-page::before{content:'';position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;background:rgba(200,135,77,.08)}
+  .cover-page::after{content:'';position:absolute;bottom:-80px;left:-40px;width:220px;height:220px;border-radius:50%;background:rgba(200,135,77,.05)}
+  .cover-page .doc-type{font-family:'Crimson Pro',serif;font-size:13px;font-weight:600;letter-spacing:6px;text-transform:uppercase;color:var(--cover-accent);margin-bottom:28px;position:relative}
+  .cover-page h1{font-family:'Crimson Pro',serif;font-size:34px;font-weight:700;line-height:1.25;margin-bottom:8px;position:relative}
+  .cover-page .project-name{font-family:'Crimson Pro',serif;font-size:42px;font-weight:700;color:var(--cover-accent);margin-bottom:6px;position:relative;letter-spacing:1px}
+  .cover-page .subtitle{font-family:'Crimson Pro',serif;font-size:19px;font-weight:300;font-style:italic;color:var(--cover-accent);margin-bottom:44px;position:relative;opacity:.8}
+  .cover-meta{display:flex;justify-content:center;gap:40px;flex-wrap:wrap;position:relative}
+  .cover-meta .meta-item{text-align:center}
+  .cover-meta .meta-label{font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .cover-meta .meta-value{font-size:14px;font-weight:600}
+  .cover-line{width:56px;height:2px;background:var(--cover-accent);margin:36px auto 0;position:relative}
+
+  .srs-section{margin-bottom:32px;page-break-inside:avoid}
+  .srs-section.break-before{page-break-before:always}
+  .section-number{display:inline-block;font-family:'Crimson Pro',serif;font-size:11px;font-weight:600;letter-spacing:4px;text-transform:uppercase;color:var(--accent);margin-bottom:3px}
+  .section-title{font-family:'Crimson Pro',serif;font-size:26px;font-weight:700;color:var(--fg);margin-bottom:6px;line-height:1.3;border-bottom:2px solid var(--accent);padding-bottom:7px}
+  .sub-title{font-family:'Crimson Pro',serif;font-size:19px;font-weight:600;color:var(--fg);margin:24px 0 8px;padding-left:12px;border-left:3px solid var(--accent)}
+  .sub-sub-title{font-size:15px;font-weight:700;color:var(--fg);margin:18px 0 8px}
+  p{margin-bottom:10px;text-align:justify}
+  ul,ol{margin:8px 0 14px 24px}
+  li{margin-bottom:4px}
+
+  .srs-table-wrapper{overflow-x:auto;margin:12px 0 18px;border-radius:8px;border:1px solid var(--border);box-shadow:0 2px 8px rgba(0,0,0,.04);page-break-inside:avoid}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{background:var(--table-header);color:var(--table-header-fg);font-weight:600;text-align:left;padding:9px 12px;font-size:11px;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+  thead th:first-child{border-radius:7px 0 0 0}
+  thead th:last-child{border-radius:0 7px 0 0}
+  tbody td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:nth-child(even){background:var(--table-alt)}
+  td code{background:#EDE6D8;padding:1px 5px;border-radius:3px;font-size:11px;color:var(--accent);font-family:'Courier New',monospace}
+
+  .def-list{margin:10px 0 16px}
+  .def-item{display:flex;gap:12px;padding:7px 0;border-bottom:1px dotted var(--border)}
+  .def-item:last-child{border-bottom:none}
+  .def-term{font-weight:700;color:var(--accent);min-width:170px;flex-shrink:0;font-size:12.5px}
+  .def-desc{font-size:12.5px}
+
+  .code-block{background:#2C2417;color:#E8D5C0;padding:18px 20px;border-radius:8px;font-family:'Courier New',monospace;font-size:11.5px;line-height:1.5;overflow-x:auto;margin:12px 0 18px;white-space:pre;page-break-inside:avoid}
+
+  .highlight-box{background:linear-gradient(135deg,#FDF6EE 0%,#F5EDE0 100%);border-left:4px solid var(--accent);padding:14px 18px;border-radius:0 8px 8px 0;margin:14px 0;font-size:12.5px}
+  .highlight-box strong{color:var(--accent)}
+
+  .badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+  .badge-high{background:#FDECEA;color:#B91C1C}
+  .badge-medium{background:#FEF3CD;color:#92400E}
+  .badge-low{background:#D1FAE5;color:#065F46}
+
+  .fr-block{background:var(--card);border:1px solid var(--border);border-radius:7px;margin:8px 0 12px;overflow:hidden;page-break-inside:avoid}
+  .fr-header{display:flex;align-items:center;justify-content:space-between;background:#F5F0E8;padding:7px 14px;border-bottom:1px solid var(--border)}
+  .fr-header .fr-id{font-weight:700;font-size:12px;color:var(--accent);font-family:'Courier New',monospace}
+  .fr-body{padding:10px 14px;font-size:12.5px}
+
+  .toc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:24px 32px;margin-bottom:32px;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+  .toc-title{font-family:'Crimson Pro',serif;font-size:20px;font-weight:700;text-align:center;margin-bottom:16px}
+  .toc-list{list-style:none;margin:0;padding:0}
+  .toc-list li{padding:4px 0;border-bottom:1px dotted var(--border);display:flex;align-items:baseline}
+  .toc-list li:last-child{border-bottom:none}
+  .toc-list .toc-num{font-weight:700;color:var(--accent);min-width:34px;font-size:12.5px}
+  .toc-list .toc-text{font-size:13px}
+  .toc-list .toc-sub{padding-left:34px}
+  .toc-list .toc-sub .toc-num{min-width:22px;font-weight:500;color:var(--muted)}
+
+  /* ── Phase Cards ── */
+  .phase-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0 20px}
+  .phase-card{border-radius:10px;padding:18px;position:relative;overflow:hidden;page-break-inside:avoid}
+  .phase-card::before{content:'';position:absolute;top:0;right:0;width:60px;height:60px;border-radius:0 0 0 60px;opacity:.15}
+  .phase-card .phase-num{font-family:'Crimson Pro',serif;font-size:28px;font-weight:700;opacity:.2;position:absolute;top:8px;right:14px;line-height:1}
+  .phase-card .phase-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:6px;opacity:.7}
+  .phase-card h4{font-family:'Crimson Pro',serif;font-size:16px;font-weight:700;margin-bottom:10px;line-height:1.3}
+  .phase-card ul{margin:0;padding:0 0 0 16px;font-size:12px;line-height:1.7}
+  .phase-card li{margin-bottom:3px}
+
+  .p1{background:#FDF2EC;color:#8B3A15;border:1px solid #F0D5C4}.p1::before{background:#8B3A15}.p1 h4{color:#8B3A15}
+  .p2{background:#FDF0E6;color:#A0522D;border:1px solid #EDD0B8}.p2::before{background:#A0522D}.p2 h4{color:#A0522D}
+  .p3{background:#FCEEE8;color:#B85C2F;border:1px solid #F0C4AA}.p3::before{background:#B85C2F}.p3 h4{color:#B85C2F}
+  .p4{background:#FDF3E4;color:#92400E;border:1px solid #F0DCA8}.p4::before{background:#92400E}.p4 h4{color:#92400E}
+  .p5{background:#F0EDE6;color:#5E3F22;border:1px solid #D6CCBA}.p5::before{background:#5E3F22}.p5 h4{color:#5E3F22}
+  .p6{background:#EDF5EF;color:#3E6B48;border:1px solid #BDD6C4}.p6::before{background:#3E6B48}.p6 h4{color:#3E6B48}
+  .p7{background:#E8F3EE;color:#2D6A4F;border:1px solid #A8D5C0}.p7::before{background:#2D6A4F}.p7 h4{color:#2D6A4F}
+  .p8{background:#E8EFF5;color:#1A5276;border:1px solid #A8C4DA}.p8::before{background:#1A5276}.p8 h4{color:#1A5276}
+  .p9{background:#F0EDE8;color:#2C2417;border:1px solid #D6CBBA}.p9::before{background:#2C2417}.p9 h4{color:#2C2417}
+
+  .phase-flow{display:flex;align-items:center;justify-content:center;gap:4px;margin:16px 0 24px;flex-wrap:wrap}
+  .phase-flow .pf{padding:8px 14px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.5px;color:#fff;white-space:nowrap}
+  .phase-flow .arrow{color:var(--muted);font-size:14px;opacity:.4}
+
+  .doc-footer{text-align:center;padding:28px 0 14px;color:var(--muted);font-size:11.5px;border-top:1px solid var(--border);margin-top:36px}
+
+  .lib-status{position:fixed;bottom:8px;right:8px;z-index:9990;font-size:10px;color:var(--muted);opacity:.5}
+  .lib-status.ok{color:var(--success)}
+  .lib-status.fail{color:var(--error)}
+
+  @media print{
+    .download-bar,.toast,.fallback-panel,.lib-status{display:none!important}
+    #pdf-content{margin:0;padding:0;max-width:100%}
+    .cover-page{border-radius:0;margin-bottom:0;break-after:page}
+    .srs-section{break-inside:avoid}
+    .srs-section.break-before{break-before:page}
+    .fr-block,.srs-table-wrapper,.code-block,.phase-card{break-inside:avoid}
+    body{font-size:10.5px}
+    .phase-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+    .phase-card{padding:12px}
+  }
+  @media(max-width:640px){
+    .cover-page{padding:40px 20px}
+    .cover-page h1{font-size:22px}
+    .cover-page .project-name{font-size:28px}
+    .cover-meta{gap:16px}
+    .section-title{font-size:20px}
+    .toc{padding:16px}
+    .download-bar{padding:8px 12px;flex-wrap:wrap;gap:6px}
+    .download-bar .left span{font-size:11px}
+    .btn-action{padding:7px 14px;font-size:11px}
+    #pdf-content{padding:0 10px;margin-top:110px}
+    .phase-grid{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<div class="download-bar">
+  <div class="left">
+    <i class="fa-solid fa-file-pdf"></i>
+    <span>GLIMMER SRS</span>
+  </div>
+  <div class="right">
+    <button class="btn-action btn-primary" id="btnDownload" onclick="handleDownload()" disabled aria-label="Download PDF"><i class="fa-solid fa-download"></i> Download PDF</button>
+    <button class="btn-action btn-secondary" onclick="window.print()" aria-label="Print"><i class="fa-solid fa-print"></i> Print / Save as PDF</button>
+    <button class="btn-action btn-secondary" onclick="openFallback()" aria-label="Help"><i class="fa-solid fa-circle-question"></i> Help</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="fallback-panel" id="fallbackPanel" onclick="if(event.target===this)closeFallback()">
+  <div class="fallback-card">
+    <h3><i class="fa-solid fa-circle-info"></i> How to Save as PDF</h3>
+    <p style="color:var(--muted);margin-bottom:12px;">If the Download button doesn't work, use your browser's built-in save:</p>
+    <ol>
+      <li>Press <kbd>Ctrl</kbd> + <kbd>P</kbd> (Windows/Linux) or <kbd>Cmd</kbd> + <kbd>P</kbd> (Mac)</li>
+      <li>Change Destination to <strong>"Save as PDF"</strong></li>
+      <li>Set margins to <strong>"Default"</strong></li>
+      <li>Enable <strong>"Background graphics"</strong></li>
+      <li>Click <strong>"Save"</strong></li>
+    </ol>
+    <button class="close-btn" onclick="closeFallback()">Close</button>
+  </div>
+</div>
+
+<div class="lib-status" id="libStatus">Loading html2pdf.js...</div>
+
+<div id="pdf-content">
+
+  <!-- ══ COVER ══ -->
+  <div class="cover-page">
+    <div class="doc-type">Software Requirements Specification</div>
+    <div class="project-name">GLIMMER</div>
+    <h1>Local Artisan Marketplace<br>with Storytelling UI</h1>
+    <div class="subtitle">Web Design &amp; User Interface Engineering</div>
+    <div class="cover-meta">
+      <div class="meta-item"><div class="meta-label">TEAM LEAD</div><div class="meta-value">SARUKKESH M</div></div>
+      <div class="meta-item"><div class="meta-label">TEAM NAME</div><div class="meta-value">GLIMMER</div></div>
+      <div class="meta-item"><div class="meta-label">TEAM MEMBER</div><div class="meta-value">SHANKAR <map name="
+      ">  
+      </map></div></div>
+    </div>
+    <div class="cover-line"></div>
+  </div>
+
+  <!-- ══ TOC ══ -->
+  <div class="toc">
+    <div class="toc-title">Table of Contents</div>
+    <ul class="toc-list">
+      <li><span class="toc-num">1.</span><span class="toc-text">Problem Description</span></li>
+      <li><span class="toc-num">2.</span><span class="toc-text">Introduction</span></li>
+      <li class="toc-sub"><span class="toc-num">2.1</span><span class="toc-text">Purpose</span></li>
+      <li class="toc-sub"><span class="toc-num">2.2</span><span class="toc-text">Scope</span></li>
+      <li class="toc-sub"><span class="toc-num">2.3</span><span class="toc-text">Definitions</span></li>
+      <li class="toc-sub"><span class="toc-num">2.4</span><span class="toc-text">References</span></li>
+      <li><span class="toc-num">3.</span><span class="toc-text">Stakeholders / Target Users</span></li>
+      <li><span class="toc-num">4.</span><span class="toc-text">Overall Description</span></li>
+      <li class="toc-sub"><span class="toc-num">4.1</span><span class="toc-text">Product Perspective</span></li>
+      <li class="toc-sub"><span class="toc-num">4.2</span><span class="toc-text">Product Functions</span></li>
+      <li class="toc-sub"><span class="toc-num">4.3</span><span class="toc-text">User Classes</span></li>
+      <li class="toc-sub"><span class="toc-num">4.4</span><span class="toc-text">Operating Environment</span></li>
+      <li class="toc-sub"><span class="toc-num">4.5</span><span class="toc-text">Design Constraints</span></li>
+      <li class="toc-sub"><span class="toc-num">4.6</span><span class="toc-text">Assumptions and Dependencies</span></li>
+      <li><span class="toc-num">5.</span><span class="toc-text">Data Requirements</span></li>
+      <li class="toc-sub"><span class="toc-num">5.1</span><span class="toc-text">Artisan Data</span></li>
+      <li class="toc-sub"><span class="toc-num">5.2</span><span class="toc-text">Product Data</span></li>
+      <li class="toc-sub"><span class="toc-num">5.3</span><span class="toc-text">Order Data</span></li>
+      <li class="toc-sub"><span class="toc-num">5.4</span><span class="toc-text">Cart Data</span></li>
+      <li class="toc-sub"><span class="toc-num">5.5</span><span class="toc-text">Review Data</span></li>
+      <li class="toc-sub"><span class="toc-num">5.6</span><span class="toc-text">Entity Relationships</span></li>
+      <li><span class="toc-num">6.</span><span class="toc-text">Functional Requirements</span></li>
+      <li class="toc-sub"><span class="toc-num">6.1–6.11</span><span class="toc-text">Feature Requirements (FR-1.1 – FR-11.4)</span></li>
+      <li class="toc-sub"><span class="toc-num">6.12</span><span class="toc-text">Functional Requirements Summary</span></li>
+      <li><span class="toc-num">7.</span><span class="toc-text">External Interface Requirements</span></li>
+      <li><span class="toc-num">8.</span><span class="toc-text">Non-Functional Requirements</span></li>
+      <li><span class="toc-num">9.</span><span class="toc-text">System Architecture</span></li>
+      <li><span class="toc-num">10.</span><span class="toc-text">Expected Deliverables</span></li>
+      <li><span class="toc-num">11.</span><span class="toc-text">GLIMMER Development Phases</span></li>
+      <li class="toc-sub"><span class="toc-num">11.1</span><span class="toc-text">Phase 1 — Requirement Analysis &amp; Research</span></li>
+      <li class="toc-sub"><span class="toc-num">11.2</span><span class="toc-text">Phase 2 — UI/UX Design</span></li>
+      <li class="toc-sub"><span class="toc-num">11.3</span><span class="toc-text">Phase 3 — Frontend Development</span></li>
+      <li class="toc-sub"><span class="toc-num">11.4</span><span class="toc-text">Phase 4 — Storytelling &amp; Heritage Experience</span></li>
+      <li class="toc-sub"><span class="toc-num">11.5</span><span class="toc-text">Phase 5 — Backend Development</span></li>
+      <li class="toc-sub"><span class="toc-num">11.6</span><span class="toc-text">Phase 6 — Database Design</span></li>
+      <li class="toc-sub"><span class="toc-num">11.7</span><span class="toc-text">Phase 7 — Commerce Module &amp; System Integration</span></li>
+      <li class="toc-sub"><span class="toc-num">11.8</span><span class="toc-text">Phase 8 — Testing, QA &amp; UX Enhancement</span></li>
+      <li class="toc-sub"><span class="toc-num">11.9</span><span class="toc-text">Phase 9 — Deployment, Documentation &amp; Final Presentation</span></li>
+      <li class="toc-sub"><span class="toc-num">11.10</span><span class="toc-text">Phase Dependency &amp; Flow Summary</span></li>
+      <li><span class="toc-num">12.</span><span class="toc-text">Future Enhancements</span></li>
+    </ul>
+  </div>
+
+  <!-- ══ SECTION 1 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 1</div>
+    <h2 class="section-title">Problem Description</h2>
+    <p>Local artisans — potters, weavers, wood-carvers, jewelry makers, and textile workers — create handmade products rich in cultural heritage, traditional craftsmanship, and personal history. When sold through generic e-commerce platforms or social media, buyers see only a photo, price, and short description. The story behind the product — journey, technique, materials, cultural significance, years of skill — is almost always lost.</p>
+    <h3 class="sub-title">Current Challenges</h3>
+    <ul>
+      <li>Artisan products lack a platform highlighting story and craftsmanship</li>
+      <li>Generic templates make handmade goods look mass-produced</li>
+      <li>Buyers cannot verify authenticity or origin of products</li>
+      <li>Artisans struggle with technical setup of e-commerce tools</li>
+    </ul>
+    <p>As a result, buyers compare handmade products against cheaper mass-produced alternatives on price alone, undervaluing artisans' work and putting traditional crafts at risk.</p>
+    <h3 class="sub-title">Need for the Platform</h3>
+    <ul>
+      <li>Showcase each artisan's profile, story, and craft process visually</li>
+      <li>Highlight authenticity through origin and material details (provenance)</li>
+      <li>Provide an immersive, story-driven browsing experience</li>
+      <li>Offer artisans a simple, low-friction way to list products</li>
+    </ul>
+  </div>
+
+  <!-- ══ SECTION 2 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 2</div>
+    <h2 class="section-title">Introduction</h2>
+    <h3 class="sub-title">2.1 Purpose</h3>
+    <p>This SRS defines the functional and non-functional requirements for GLIMMER — the Local Artisan Marketplace with Storytelling UI, serving as the reference for developers, designers, testers, and evaluators.</p>
+    <h3 class="sub-title">2.2 Scope</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Dimension</th><th>In Scope</th><th>Out of Scope</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Features</strong></td><td>Registration, Story Wizard, Product Listing, Story Pages, Search/Discovery, Cart, Checkout, Order Management, Dashboard &amp; Visualization, Reviews, Documentary Storytelling, Heritage Timeline, Provenance Certificates</td><td>Real payment gateway, shipping logistics, inventory management, native mobile apps, predictive/AI analytics, multi-vendor hierarchies</td></tr>
+          <tr><td><strong>Design</strong></td><td>Mobile-first, story-driven, warm/earthy UI</td><td>Native mobile SDKs</td></tr>
+          <tr><td><strong>Data</strong></td><td>JSON/CSV sample data with optional backend (FastAPI + MySQL)</td><td>Real-time data streaming, third-party API integrations</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-title">2.3 Definitions</h3>
+    <div class="def-list">
+      <div class="def-item"><span class="def-term">GLIMMER</span><span class="def-desc">Project codename for the Local Artisan Marketplace with Storytelling UI</span></div>
+      <div class="def-item"><span class="def-term">Artisan</span><span class="def-desc">Seller who creates and lists handmade products</span></div>
+      <div class="def-item"><span class="def-term">Buyer (Patron)</span><span class="def-desc">User who browses and purchases products</span></div>
+      <div class="def-item"><span class="def-term">Story Page</span><span class="def-desc">Product page combining narrative content with purchase functionality</span></div>
+      <div class="def-item"><span class="def-term">Provenance</span><span class="def-desc">Origin, material, and process info establishing authenticity</span></div>
+      <div class="def-item"><span class="def-term">Craft Process</span><span class="def-desc">Technique/steps an artisan follows, tied to heritage</span></div>
+      <div class="def-item"><span class="def-term">Story Wizard</span><span class="def-desc">Guided step-by-step story creation interface</span></div>
+      <div class="def-item"><span class="def-term">Authenticity Marker</span><span class="def-desc">Badge/label indicating verified origin or craft</span></div>
+      <div class="def-item"><span class="def-term">Heritage Timeline</span><span class="def-desc">Visual timeline showing the historical and cultural context of a craft</span></div>
+      <div class="def-item"><span class="def-term">Provenance Certificate</span><span class="def-desc">Digital certificate verifying a product's origin, materials, and artisan</span></div>
+      <div class="def-item"><span class="def-term">Artisan Studio</span><span class="def-desc">The artisan's dedicated workspace within the platform for managing products, story, and orders</span></div>
+    </div>
+    <h3 class="sub-title">2.4 References</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Ref</th><th>Document / Standard</th></tr></thead>
+        <tbody>
+          <tr><td>R1</td><td>IEEE 830-1998 — SRS Recommended Practice</td></tr>
+          <tr><td>R2</td><td>ISO/IEC/IEEE 29148:2018 — Requirements Engineering</td></tr>
+          <tr><td>R3</td><td>WCAG 2.1 — Accessibility Guidelines</td></tr>
+          <tr><td>R4</td><td>Project Problem Statement v1.0</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 3 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 3</div>
+    <h2 class="section-title">Stakeholders / Target Users</h2>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Stakeholder</th><th>Expected Use</th></tr></thead>
+        <tbody>
+          <tr><td>Artisans / Craftspeople</td><td>List products and share their craft story</td></tr>
+          <tr><td>Patrons (Buyers)</td><td>Discover and purchase authentic handmade products</td></tr>
+          <tr><td>Marketplace Administrator</td><td>Verify artisans and moderate content</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 4 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 4</div>
+    <h2 class="section-title">Overall Description</h2>
+    <h3 class="sub-title">4.1 Product Perspective</h3>
+    <p>Client-server architecture: buyers and artisans interact through a responsive web app (React + Vite frontend); the frontend communicates with a FastAPI backend via REST APIs. Data is persisted in a MySQL database through SQLAlchemy ORM. An optional admin role verifies artisans and moderates content.</p>
+    <h3 class="sub-title">4.2 Product Functions</h3>
+    <ul>
+      <li>Registration &amp; login (JWT-based)</li><li>Story Wizard</li><li>Product Listing (auto-provenance)</li>
+      <li>Story/authenticity-driven discovery</li><li>Storytelling product pages</li>
+      <li>Documentary storytelling module</li><li>Heritage timeline</li><li>Provenance certificates</li>
+      <li>Cart &amp; checkout</li><li>Order management</li><li>Dashboard analytics</li><li>Reviews &amp; ratings</li>
+      <li>Notifications</li><li>Wishlist</li>
+    </ul>
+    <h3 class="sub-title">4.3 User Classes</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Class</th><th>Literacy</th><th>Device</th><th>Key Need</th><th>Frustration</th></tr></thead>
+        <tbody>
+          <tr><td>Artisan</td><td>Low–moderate</td><td>Smartphone</td><td>Simple guided listing flow, no design skills</td><td>Complex e-commerce setup; generic templates</td></tr>
+          <tr><td>Patron</td><td>Moderate–high</td><td>Mobile + desktop</td><td>Fast browsing; verify authenticity</td><td>Cannot judge true value; no provenance info</td></tr>
+          <tr><td>Admin</td><td>High</td><td>Desktop</td><td>Verify profiles; moderate content</td><td>Spam listings; false provenance claims</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-title">4.4 Operating Environment</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Parameter</th><th>Specification</th></tr></thead>
+        <tbody>
+          <tr><td>Browsers</td><td>Chrome 80+, Firefox 78+, Edge 80+, Safari 13+</td></tr>
+          <tr><td>Devices</td><td>320px (mobile) to 2560px (desktop)</td></tr>
+          <tr><td>Network</td><td>3G-equivalent minimum</td></tr>
+          <tr><td>Frontend Hosting</td><td>Vercel / Netlify</td></tr>
+          <tr><td>Backend Hosting</td><td>Render / Railway / AWS EC2</td></tr>
+          <tr><td>Database</td><td>MySQL (local or cloud: PlanetScale / AWS RDS)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-title">4.5 Design Constraints</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>ID</th><th>Constraint</th></tr></thead>
+        <tbody>
+          <tr><td>C-01</td><td>Mobile-first, low-bandwidth-optimized design</td></tr>
+          <tr><td>C-02</td><td>Story creation requires no technical/design skills</td></tr>
+          <tr><td>C-03</td><td>Basic WCAG accessibility compliance</td></tr>
+          <tr><td>C-04</td><td>&lt; 3s load on 3G-equivalent connections</td></tr>
+          <tr><td>C-05</td><td>Web app only — no native mobile SDKs</td></tr>
+          <tr><td>C-06</td><td>React + Vite frontend; FastAPI backend; MySQL database</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-title">4.6 Assumptions and Dependencies</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>ID</th><th>Assumption / Dependency</th></tr></thead>
+        <tbody>
+          <tr><td>A-01</td><td>Users have basic internet/smartphone access</td></tr>
+          <tr><td>A-02</td><td>Sample artisan/product/order data available for seeding</td></tr>
+          <tr><td>A-03</td><td>Cloud storage available for images (Firebase/S3)</td></tr>
+          <tr><td>A-04</td><td>Browsers support ES6+ JavaScript</td></tr>
+          <tr><td>A-05</td><td>Artisans provide ≥1 profile photo and 1 product photo</td></tr>
+          <tr><td>A-06</td><td>No real payment processing required for prototype; checkout is simulated</td></tr>
+          <tr><td>A-07</td><td>Python 3.10+ available for FastAPI backend</td></tr>
+          <tr><td>A-08</td><td>MySQL 8.0+ available for database</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 5 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 5</div>
+    <h2 class="section-title">Data Requirements</h2>
+    <h3 class="sub-title">5.1 Artisan Data</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>artisan_id</code></td><td>Integer (PK, Auto-increment)</td><td>Yes</td><td>Unique identifier</td></tr>
+          <tr><td><code>name</code></td><td>String (255)</td><td>Yes</td><td>Full name</td></tr>
+          <tr><td><code>email</code></td><td>String (255, Unique)</td><td>Yes</td><td>Unique email address</td></tr>
+          <tr><td><code>password_hash</code></td><td>String (255)</td><td>Yes</td><td>Hashed password (bcrypt)</td></tr>
+          <tr><td><code>craft_type</code></td><td>String (100)</td><td>Yes</td><td>e.g., Pottery, Weaving</td></tr>
+          <tr><td><code>region</code></td><td>String (100)</td><td>Yes</td><td>e.g., Rajasthan, Tamil Nadu</td></tr>
+          <tr><td><code>bio</code></td><td>Text</td><td>Yes</td><td>Biographical narrative</td></tr>
+          <tr><td><code>craft_process</code></td><td>Text</td><td>Yes</td><td>Description of making process</td></tr>
+          <tr><td><code>cultural_heritage</code></td><td>Text</td><td>No</td><td>Cultural background context</td></tr>
+          <tr><td><code>profile_image</code></td><td>String (500)</td><td>Yes</td><td>Profile photo URL</td></tr>
+          <tr><td><code>craft_images</code></td><td>JSON (Array)</td><td>No</td><td>Craft process photos (max 5)</td></tr>
+          <tr><td><code>story_status</code></td><td>Enum ('draft','published')</td><td>Yes</td><td>Story publication status</td></tr>
+          <tr><td><code>is_verified</code></td><td>Boolean (Default: False)</td><td>Yes</td><td>Admin verification flag</td></tr>
+          <tr><td><code>created_at</code></td><td>DateTime</td><td>Yes</td><td>Registration timestamp</td></tr>
+          <tr><td><code>updated_at</code></td><td>DateTime</td><td>Yes</td><td>Last update timestamp</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-title">5.2 Product Data</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>product_id</code></td><td>Integer (PK, Auto-increment)</td><td>Yes</td><td>Unique identifier</td></tr>
+          <tr><td><code>artisan_id</code></td><td>Integer (FK → Artisan)</td><td>Yes</td><td>Foreign key</td></tr>
+          <tr><td><code>name</code></td><td>String (255)</td><td>Yes</td><td>Product name</td></tr>
+          <tr><td><code>category</code></td><td>String (100)</td><td>Yes</td><td>e.g., Home Decor, Jewelry</td></tr>
+          <tr><td><code>materials</code></td><td>String (500)</td><td>Yes</td><td>Materials used (comma-separated)</td></tr>
+          <tr><td><code>price</code></td><td>Decimal (10,2)</td><td>Yes</td><td>Price in INR (≥ 0)</td></tr>
+          <tr><td><code>story_text</code></td><td>Text</td><td>Yes</td><td>Product-specific narrative</td></tr>
+          <tr><td><code>images</code></td><td>JSON (Array)</td><td>Yes</td><td>Product image URLs (1–5)</td></tr>
+          <tr><td><code>status</code></td><td>Enum ('draft','published')</td><td>Yes</td><td>Publication status</td></tr>
+          <tr><td><code>created_at</code></td><td>DateTime</td><td>Yes</td><td>Creation timestamp</td></tr>
+          <tr><td><code>updated_at</code></td><td>DateTime</td><td>Yes</td><td>Last update timestamp</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="highlight-box"><strong>Provenance (Derived from Artisan at read time):</strong> Artisan name, bio, craft type, region, craft process, cultural heritage, profile image — inherited automatically and displayed on the Storytelling Product Page.</div>
+    <h3 class="sub-title">5.3 Order Data</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>order_id</code></td><td>Integer (PK)</td><td>Yes</td><td>Unique identifier</td></tr>
+          <tr><td><code>buyer_id</code></td><td>Integer (FK → User)</td><td>Yes</td><td>Foreign key</td></tr>
+          <tr><td><code>items</code></td><td>JSON (Array of OrderItem)</td><td>Yes</td><td>Nested: product_id, product_name, quantity, unit_price, subtotal</td></tr>
+          <tr><td><code>shipping_name</code></td><td>String (255)</td><td>Yes</td><td>Recipient full name</td></tr>
+          <tr><td><code>shipping_address</code></td><td>Text</td><td>Yes</td><td>Full shipping address</td></tr>
+          <tr><td><code>shipping_phone</code></td><td>String (20)</td><td>Yes</td><td>Contact phone number</td></tr>
+          <tr><td><code>total_amount</code></td><td>Decimal (10,2)</td><td>Yes</td><td>Sum of all item subtotals</td></tr>
+          <tr><td><code>status</code></td><td>Enum ('Placed','Shipped','Delivered','Cancelled')</td><td>Yes</td><td>Order status</td></tr>
+          <tr><td><code>created_at</code></td><td>DateTime</td><td>Yes</td><td>Order timestamp</td></tr>
+          <tr><td><code>updated_at</code></td><td>DateTime</td><td>Yes</td><td>Last status update</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-title">5.4 Cart Data</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>cart_id</code></td><td>Integer (PK)</td><td>Yes</td><td>Unique cart identifier</td></tr>
+          <tr><td><code>buyer_id</code></td><td>Integer (FK → User)</td><td>Yes</td><td>Foreign key</td></tr>
+          <tr><td><code>items</code></td><td>JSON (Array)</td><td>Yes</td><td>Same structure as Order Item</td></tr>
+          <tr><td><code>total_amount</code></td><td>Decimal (10,2)</td><td>Yes</td><td>Sum of all subtotals</td></tr>
+          <tr><td><code>updated_at</code></td><td>DateTime</td><td>Yes</td><td>Last modification</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-title">5.5 Review Data</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Field</th><th>Type</th><th>Req</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td><code>review_id</code></td><td>Integer (PK)</td><td>Yes</td><td>Unique identifier</td></tr>
+          <tr><td><code>product_id</code></td><td>Integer (FK → Product)</td><td>Yes</td><td>Foreign key</td></tr>
+          <tr><td><code>buyer_id</code></td><td>Integer (FK → User)</td><td>Yes</td><td>Foreign key</td></tr>
+          <tr><td><code>rating</code></td><td>Integer (1–5)</td><td>Yes</td><td>Star rating</td></tr>
+          <tr><td><code>comment</code></td><td>Text</td><td>No</td><td>Optional text review</td></tr>
+          <tr><td><code>created_at</code></td><td>DateTime</td><td>Yes</td><td>Review timestamp</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-title">5.6 Entity Relationships</h3>
+    <div class="code-block">Artisan (1) ──→ Product (N) ──→ Order Item (N) ──→ Order (1)
+Product (1) ──→ Review (N)
+Buyer/Patron (1) ──→ Cart (1), Order (N), Review (N), Wishlist (N)
+Provenance = Derived from Artisan at read time (not a separate entity)
+
+Users Table (unified):
+  ├── role = "artisan"  → links to Artisan profile
+  ├── role = "patron"   → links to Cart, Orders, Reviews, Wishlist
+  └── role = "admin"    → links to verification/moderation actions</div>
+  </div>
+
+  <!-- ══ SECTION 6 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 6</div>
+    <h2 class="section-title">Functional Requirements</h2>
+
+    <h3 class="sub-title">6.1 User Registration</h3>
+    <p>Users register as Artisan or Patron with basic profile info.</p>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-1.1</span><span class="badge badge-high">High</span></div><div class="fr-body">Registration form: name, email, password, role (Artisan/Patron)</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-1.2</span><span class="badge badge-high">High</span></div><div class="fr-body">Show craft_type/region fields when role = Artisan</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-1.3</span><span class="badge badge-high">High</span></div><div class="fr-body">Validate email uniqueness via API</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-1.4</span><span class="badge badge-high">High</span></div><div class="fr-body">Validate password strength (8+ chars, upper, number)</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-1.5</span><span class="badge badge-high">High</span></div><div class="fr-body">Create record; redirect to login on success</div></div>
+
+    <h3 class="sub-title">6.2 Authentication</h3>
+    <p>Secure JWT-based login/logout with credential validation.</p>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-2.1</span><span class="badge badge-high">High</span></div><div class="fr-body">Login form (email, password)</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-2.2</span><span class="badge badge-high">High</span></div><div class="fr-body">Authenticate via API; return JWT access + refresh tokens</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-2.3</span><span class="badge badge-high">High</span></div><div class="fr-body">Redirect Artisan → Artisan Studio, Patron → Marketplace</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-2.4</span><span class="badge badge-high">High</span></div><div class="fr-body">Generic error on failed login (no field hint)</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-2.5</span><span class="badge badge-high">High</span></div><div class="fr-body">Logout invalidates token; clear client state</div></div>
+
+    <h3 class="sub-title">6.3 Artisan Story Wizard</h3>
+    <p>Guided multi-step flow: biography, craft type, region, craft process, cultural background, photos.</p>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-3.1</span><span class="badge badge-high">High</span></div><div class="fr-body">5-step wizard: Basic Info, Bio, Craft Process, Heritage, Photos</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-3.2</span><span class="badge badge-high">High</span></div><div class="fr-body">Dropdowns for craft_type and region</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-3.3</span><span class="badge badge-high">High</span></div><div class="fr-body">Save draft at any step, resumable</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-3.4</span><span class="badge badge-high">High</span></div><div class="fr-body">Validate each step before progressing</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-3.5</span><span class="badge badge-high">High</span></div><div class="fr-body">Image upload: 1 required profile photo, ≤5 craft photos</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-3.6</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Allow editing published story</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-3.7</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Progress indicator (step X of N)</div></div>
+
+    <h3 class="sub-title">6.4 Product Listing</h3>
+    <p>Product listings automatically inherit artisan's story and provenance.</p>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-4.1</span><span class="badge badge-high">High</span></div><div class="fr-body">Product form: name, category, materials, price, story, images[]</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-4.2</span><span class="badge badge-high">High</span></div><div class="fr-body">Auto-inherit story/region/craft type/process as provenance</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-4.3</span><span class="badge badge-high">High</span></div><div class="fr-body">Validate price &gt; 0 and ≥1 image uploaded</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-4.4</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Save product as draft before publishing</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-4.5</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Edit or unpublish products after listing</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-4.6</span><span class="badge badge-high">High</span></div><div class="fr-body">Require completed Story Wizard before listing products</div></div>
+
+    <h3 class="sub-title">6.5 Storytelling Product Page</h3>
+    <p>Immersive scroll-based narrative merging product + story + provenance with authenticity markers.</p>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-5.1</span><span class="badge badge-high">High</span></div><div class="fr-body">Sections: Hero, Artisan Story, Craft Process, Provenance, Purchase</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-5.2</span><span class="badge badge-high">High</span></div><div class="fr-body">Scroll-triggered animations (fade-in, parallax) per section</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-5.3</span><span class="badge badge-high">High</span></div><div class="fr-body">Authenticity markers (origin badge, material tags, technique label) in Provenance section</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-5.4</span><span class="badge badge-high">High</span></div><div class="fr-body">"Add to Cart" button in Purchase section</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-5.5</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Link to artisan's full profile</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-5.6</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Lazy-load images below the fold</div></div>
+
+    <h3 class="sub-title">6.6 Search and Discovery</h3>
+    <p>Standard filters plus narrative/authenticity facets.</p>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-6.1</span><span class="badge badge-high">High</span></div><div class="fr-body">Searchable product grid on Marketplace page</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-6.2</span><span class="badge badge-high">High</span></div><div class="fr-body">Filters: category, price range, region, craft technique, cultural heritage</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-6.3</span><span class="badge badge-high">High</span></div><div class="fr-body">Text search across product name and story_text</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-6.4</span><span class="badge badge-high">High</span></div><div class="fr-body">Combine multiple filters (AND logic)</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-6.5</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Active filter count + "Clear All"</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-6.6</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">"No products found" state with guidance</div></div>
+
+    <h3 class="sub-title">6.7 Shopping Cart</h3>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-7.1</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Add to cart, default quantity 1</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-7.2</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Cart page: image, name, price, quantity, subtotal, remove</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-7.3</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Real-time total recalculation</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-7.4</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Remove items from cart</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-7.5</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Empty cart state with marketplace link</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-7.6</span><span class="badge badge-low">Low</span></div><div class="fr-body">Persist cart in localStorage for the session</div></div>
+
+    <h3 class="sub-title">6.8 Checkout</h3>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-8.1</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Checkout page: shipping fields + order summary</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-8.2</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Validate all required shipping fields</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-8.3</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Create order via API, status "Placed"</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-8.4</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Order confirmation page with order ID</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-8.5</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Clear cart after successful order</div></div>
+
+    <h3 class="sub-title">6.9 Order Management</h3>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-9.1</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Patron order list with status badges</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-9.2</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Patron order detail: items, shipping, status timeline</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-9.3</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Artisan order list filtered to own products</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-9.4</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Artisan updates order status (Placed → Shipped → Delivered)</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-9.5</span><span class="badge badge-low">Low</span></div><div class="fr-body">Real-time status reflection for patron</div></div>
+
+    <h3 class="sub-title">6.10 Dashboard &amp; Visualization</h3>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-10.1</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Overview cards: total revenue, orders, products</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-10.2</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">"Sales by Craft-Type" chart (bar/pie)</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-10.3</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">"Buyer Engagement" chart: views vs. purchases per product</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-10.4</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">"Regional Distribution" map of artisan locations</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-10.5</span><span class="badge badge-medium">Medium</span></div><div class="fr-body">Data-powered visualizations from API</div></div>
+
+    <h3 class="sub-title">6.11 Reviews and Ratings</h3>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-11.1</span><span class="badge badge-low">Low</span></div><div class="fr-body">Display existing reviews (rating, text, buyer, date)</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-11.2</span><span class="badge badge-low">Low</span></div><div class="fr-body">"Write a Review" form only for verified purchasers</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-11.3</span><span class="badge badge-low">Low</span></div><div class="fr-body">Accept star rating (1–5) + optional comment</div></div>
+    <div class="fr-block"><div class="fr-header"><span class="fr-id">FR-11.4</span><span class="badge badge-low">Low</span></div><div class="fr-body">Display average rating prominently</div></div>
+
+    <h3 class="sub-title">6.12 Functional Requirements Summary</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Req ID</th><th>Feature</th><th>Priority</th><th>Actor</th></tr></thead>
+        <tbody>
+          <tr><td>FR-1.1 – 1.5</td><td>User Registration</td><td><span class="badge badge-high">High</span></td><td>Unregistered User</td></tr>
+          <tr><td>FR-2.1 – 2.5</td><td>Authentication</td><td><span class="badge badge-high">High</span></td><td>Registered User</td></tr>
+          <tr><td>FR-3.1 – 3.7</td><td>Artisan Story Wizard</td><td><span class="badge badge-high">High</span></td><td>Artisan</td></tr>
+          <tr><td>FR-4.1 – 4.6</td><td>Product Listing</td><td><span class="badge badge-high">High</span></td><td>Artisan</td></tr>
+          <tr><td>FR-5.1 – 5.6</td><td>Storytelling Product Page</td><td><span class="badge badge-high">High</span></td><td>Patron</td></tr>
+          <tr><td>FR-6.1 – 6.6</td><td>Search and Discovery</td><td><span class="badge badge-high">High</span></td><td>Patron</td></tr>
+          <tr><td>FR-7.1 – 7.6</td><td>Shopping Cart</td><td><span class="badge badge-medium">Medium</span></td><td>Patron</td></tr>
+          <tr><td>FR-8.1 – 8.5</td><td>Checkout</td><td><span class="badge badge-medium">Medium</span></td><td>Patron</td></tr>
+          <tr><td>FR-9.1 – 9.5</td><td>Order Management</td><td><span class="badge badge-medium">Medium</span></td><td>Patron, Artisan</td></tr>
+          <tr><td>FR-10.1 – 10.5</td><td>Dashboard &amp; Visualization</td><td><span class="badge badge-medium">Medium</span></td><td>Artisan</td></tr>
+          <tr><td>FR-11.1 – 11.4</td><td>Reviews and Ratings</td><td><span class="badge badge-low">Low</span></td><td>Patron</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 7 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 7</div>
+    <h2 class="section-title">External Interface Requirements</h2>
+    <h3 class="sub-title">7.1 User Interfaces</h3>
+    <p>Landing Page &bull; Registration/Login Pages &bull; Marketplace/Discovery Page &bull; Storytelling Product Page &bull; Artisan Profile Page &bull; Artisan Studio (Story Wizard, Products, Orders, Analytics) &bull; Patron Dashboard &bull; Shopping Cart &bull; Checkout Page &bull; Order Confirmation &bull; Documentary Storytelling Module &bull; Heritage Timeline &bull; Provenance Certificate View</p>
+    <h3 class="sub-title">7.2 Hardware Interfaces</h3>
+    <p>Standard keyboard/mouse/touchscreen. Display 320px–2560px width. Optional device camera for photo capture. No special peripherals required.</p>
+    <h3 class="sub-title">7.3 Software Interfaces</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Interface</th><th>Technology</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td>Frontend Framework</td><td>React 18 + Vite</td><td>UI rendering, routing, state management</td></tr>
+          <tr><td>Backend Framework</td><td>FastAPI (Python 3.10+)</td><td>REST API, JWT auth, business logic</td></tr>
+          <tr><td>Database</td><td>MySQL 8.0+</td><td>Persistent data storage</td></tr>
+          <tr><td>ORM</td><td>SQLAlchemy 2.0</td><td>Database abstraction and migrations</td></tr>
+          <tr><td>Schema Validation</td><td>Pydantic v2</td><td>Request/response validation</td></tr>
+          <tr><td>Chart Library</td><td>Chart.js / Recharts</td><td>Dashboard visualizations</td></tr>
+          <tr><td>Map Library</td><td>Leaflet.js</td><td>Regional distribution map</td></tr>
+          <tr><td>Animation Library</td><td>GSAP / Framer Motion</td><td>Scroll-triggered story animations</td></tr>
+          <tr><td>Image Storage</td><td>Firebase Storage / AWS S3</td><td>Product &amp; profile image hosting</td></tr>
+          <tr><td>API Documentation</td><td>Swagger / ReDoc</td><td>Auto-generated API docs</td></tr>
+          <tr><td>Icon Library</td><td>Lucide React</td><td>Iconography</td></tr>
+          <tr><td>Design Tool</td><td>Figma</td><td>Wireframes and high-fidelity mockups</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <h3 class="sub-title">7.4 Communication Interfaces</h3>
+    <p>HTTPS (port 443) for all client-server communication; JSON for REST API data exchange; WebSocket (optional) for real-time order status and notifications.</p>
+  </div>
+
+  <!-- ══ SECTION 8 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 8</div>
+    <h2 class="section-title">Non-Functional Requirements</h2>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Req ID</th><th>Category</th><th>Requirement</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td>NFR-01</td><td>Performance</td><td>Story pages load within 3s on 3G-equivalent</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-02</td><td>Performance</td><td>Lazy/progressive image loading</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-03</td><td>Performance</td><td>Critical CSS inlined; non-essential deferred</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>NFR-04</td><td>Usability</td><td>Story creation &lt; 10 min, unaided, low-literacy</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-05</td><td>Usability</td><td>Mobile-first nav; ≤3 taps to any core feature</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-06</td><td>Usability</td><td>Inline validation, non-technical error messages</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>NFR-07</td><td>Reliability</td><td>Text loads before heavy media (graceful degrade)</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-08</td><td>Reliability</td><td>Auto-retry on temporary network failure</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>NFR-09</td><td>Security</td><td>Passwords hashed (bcrypt, cost ≥10)</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-10</td><td>Security</td><td>Inputs validated/sanitized against XSS/injection</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-11</td><td>Security</td><td>All traffic served over HTTPS</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-12</td><td>Security</td><td>JWT tokens expire after 24h; refresh token rotation</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>NFR-13</td><td>Scalability</td><td>Supports 10,000 products / 1,000 artisans</td><td><span class="badge badge-low">Low</span></td></tr>
+          <tr><td>NFR-14</td><td>Scalability</td><td>Frontend bundle ≤500 KB gzipped</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>NFR-15</td><td>Accessibility</td><td>Alt text for all images</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-16</td><td>Accessibility</td><td>All interactive elements keyboard-navigable</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-17</td><td>Accessibility</td><td>Font sizes meet WCAG 2.1 AA (16px body min)</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-18</td><td>Accessibility</td><td>Color contrast meets WCAG 2.1 AA</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-19</td><td>Compatibility</td><td>Chrome 80+, Firefox 78+, Edge 80+, Safari 13+</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>NFR-20</td><td>Compatibility</td><td>Responsive 320px–2560px</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>NFR-21</td><td>Maintainability</td><td>Consistent naming, modular structure, comments</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>NFR-22</td><td>Maintainability</td><td>Consistent CSS methodology (Tailwind utility-first)</td><td><span class="badge badge-medium">Medium</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ══ SECTION 9 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 9</div>
+    <h2 class="section-title">System Architecture</h2>
+    <div class="code-block">┌───────────────────────────────────────────────────────────┐
+│                    USER LAYER                      │
+│   Artisan (Smartphone)   Patron (Mobile+Desktop)  Admin  │
+└────────┬─────────────────────┬─────────────────────┬───────┘
+         │            HTTPS    │                     │
+         ▼                     ▼                     ▼
+┌───────────────────────────────────────────────────────────┐
+│              PRESENTATION LAYER (React + Vite)            │
+│                                                          │
+│  Landing • Marketplace/Search • Story Pages • Dashboard  │
+│  Auth • Cart/Checkout • Story Wizard • Order Management  │
+│  Documentary Module • Heritage Timeline • Provenance Cert │
+│  Artisan Studio • Patron Dashboard • Wishlist            │
+│                                                          │
+│  Client: React Router, Context/Redux, Framer Motion,     │
+│  Recharts, Leaflet.js, Axios (JWT interceptor)           │
+└────────────────────────────┬─────────────────────────────┘
+                             │ REST API (JSON over HTTPS)
+                             ▼
+┌───────────────────────────────────────────────────────────┐
+│                 APPLICATION LAYER (FastAPI)                │
+│                                                          │
+│  JWT Auth • RBAC Middleware • Route Controllers           │
+│  Artisan CRUD • Product CRUD • Order Processing           │
+│  Search/Filter • Review CRUD • Notification Service       │
+│  Provenance Certificate Generator • File Upload           │
+│                                                          │
+│  Swagger / ReDoc (auto-generated API docs)               │
+└────────────────────────────┬─────────────────────────────┘
+                             │ SQLAlchemy ORM
+                             ▼
+┌───────────────────────────────────────────────────────────┐
+│                  DATA LAYER (MySQL)                        │
+│                                                          │
+│  users • artisans • products • orders • order_items       │
+│  carts • cart_items • reviews • wishlists • notifications │
+│                                                          │
+│  Alembic migrations • Seed data scripts                   │
+└────────────────────────────┬─────────────────────────────┘
+                             │
+                             ▼
+┌───────────────────────────────────────────────────────────┐
+│                  MEDIA STORAGE                            │
+│   Firebase Storage / AWS S3 + CDN   (Profile & Product    │
+│                                      Images, Craft Photos) │
+└───────────────────────────────────────────────────────────┘</div>
+    <div class="highlight-box"><strong>Note:</strong> Payment gateway and shipping logistics integrations are out of scope for the initial prototype. Checkout is simulated with order creation without real payment processing.</div>
+  </div>
+
+  <!-- ══ SECTION 10 ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 10</div>
+    <h2 class="section-title">Expected Deliverables</h2>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>ID</th><th>Deliverable</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td>D-01</td><td>Functional Web Application</td><td>Complete GLIMMER marketplace — frontend (React) + backend (FastAPI) + database (MySQL) deployed and accessible via live URL</td></tr>
+          <tr><td>D-02</td><td>Story-Driven Pages</td><td>Immersive scroll-based narrative product and profile pages with heritage timeline and provenance certificates</td></tr>
+          <tr><td>D-03</td><td>Artisan Studio</td><td>Story wizard, product manager, order management, analytics dashboard</td></tr>
+          <tr><td>D-04</td><td>Patron Dashboard</td><td>Order tracking, wishlist, review history</td></tr>
+          <tr><td>D-05</td><td>Seed Data Set</td><td>SQL seed scripts with realistic artisan, product, order, and review data</td></tr>
+          <tr><td>D-06</td><td>Figma Wireframes</td><td>Low-fidelity layouts for all key pages</td></tr>
+          <tr><td>D-07</td><td>High-Fidelity Mockups</td><td>Pixel-accurate visual designs for all key pages (Figma)</td></tr>
+          <tr><td>D-08</td><td>Source Code</td><td>Well-structured, commented code — frontend repo + backend repo (Git)</td></tr>
+          <tr><td>D-09</td><td>Documentation</td><td>SRS (this document), API docs (Swagger), README, Architecture docs, User Manual</td></tr>
+          <tr><td>D-10</td><td>Final Presentation</td><td>Slides and live demo of the complete system</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <!-- ══ SECTION 11 — GLIMMER DEVELOPMENT PHASES (NEW) ══ -->
+  <!-- ═══════════════════════════════════════════════════════════════ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 11</div>
+    <h2 class="section-title">GLIMMER Development Phases</h2>
+    <p>The GLIMMER project follows a 9-phase development lifecycle, progressing from research and design through implementation, integration, testing, and deployment. Each phase has defined deliverables and feeds into subsequent phases.</p>
+
+    <!-- Phase Flow Visual -->
+    <div class="phase-flow">
+      <span class="pf" style="background:var(--phase-1)">P1</span><span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      <span class="pf" style="background:var(--phase-2)">P2</span><span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      <span class="pf" style="background:var(--phase-3)">P3</span><span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      <span class="pf" style="background:var(--phase-4)">P4</span><span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      <span class="pf" style="background:var(--phase-5)">P5</span><span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      <span class="pf" style="background:var(--phase-6)">P6</span><span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      <span class="pf" style="background:var(--phase-7)">P7</span><span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      <span class="pf" style="background:var(--phase-8)">P8</span><span class="arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      <span class="pf" style="background:var(--phase-9)">P9</span>
+    </div>
+
+    <!-- 9 Phase Cards -->
+    <div class="phase-grid">
+      <div class="phase-card p1">
+        <div class="phase-num">1</div>
+        <div class="phase-label">Phase 1</div>
+        <h4>Requirement Analysis &amp; Research</h4>
+        <ul>
+          <li>Problem Identification</li>
+          <li>Literature Survey</li>
+          <li>User Requirement Analysis</li>
+          <li>Competitor Analysis</li>
+          <li>Scope Definition</li>
+        </ul>
+      </div>
+      <div class="phase-card p2">
+        <div class="phase-num">2</div>
+        <div class="phase-label">Phase 2</div>
+        <h4>UI/UX Design</h4>
+        <ul>
+          <li>Figma Wireframes</li>
+          <li>High-Fidelity Prototype</li>
+          <li>Design System</li>
+          <li>Color Palette</li>
+          <li>Typography</li>
+          <li>User Journey Design</li>
+        </ul>
+      </div>
+      <div class="phase-card p3">
+        <div class="phase-num">3</div>
+        <div class="phase-label">Phase 3</div>
+        <h4>Frontend Development</h4>
+        <ul>
+          <li>React + Vite Setup</li>
+          <li>Reusable Component Library</li>
+          <li>Responsive UI</li>
+          <li>Public Pages</li>
+          <li>Patron Dashboard</li>
+          <li>Artisan Studio</li>
+        </ul>
+      </div>
+      <div class="phase-card p4">
+        <div class="phase-num">4</div>
+        <div class="phase-label">Phase 4</div>
+        <h4>Storytelling &amp; Heritage Experience</h4>
+        <ul>
+          <li>Documentary Storytelling Module</li>
+          <li>Heritage Timeline</li>
+          <li>Craft Transparency</li>
+          <li>Provenance Certificate</li>
+          <li>Interactive Story Experience</li>
+        </ul>
+      </div>
+      <div class="phase-card p5">
+        <div class="phase-num">5</div>
+        <div class="phase-label">Phase 5</div>
+        <h4>Backend Development</h4>
+        <ul>
+          <li>FastAPI Project Setup</li>
+          <li>REST API Development</li>
+          <li>JWT Authentication</li>
+          <li>Role-Based Access Control</li>
+          <li>API Documentation (Swagger)</li>
+        </ul>
+      </div>
+      <div class="phase-card p6">
+        <div class="phase-num">6</div>
+        <div class="phase-label">Phase 6</div>
+        <h4>Database Design</h4>
+        <ul>
+          <li>MySQL Database</li>
+          <li>SQLAlchemy ORM</li>
+          <li>Pydantic Schemas</li>
+          <li>Alembic Migrations</li>
+          <li>Relational Data Model</li>
+        </ul>
+      </div>
+      <div class="phase-card p7">
+        <div class="phase-num">7</div>
+        <div class="phase-label">Phase 7</div>
+        <h4>Commerce Module &amp; Integration</h4>
+        <ul>
+          <li>Shopping Cart</li>
+          <li>Wishlist</li>
+          <li>Order Management</li>
+          <li>Notifications</li>
+          <li>Frontend ↔ Backend Integration</li>
+        </ul>
+      </div>
+      <div class="phase-card p8">
+        <div class="phase-num">8</div>
+        <div class="phase-label">Phase 8</div>
+        <h4>Testing, QA &amp; UX Enhancement</h4>
+        <ul>
+          <li>Frontend QA</li>
+          <li>Backend API Testing</li>
+          <li>Responsive Testing</li>
+          <li>Performance Optimization</li>
+          <li>Bug Fixing</li>
+          <li>UX Enhancement</li>
+        </ul>
+      </div>
+      <div class="phase-card p9">
+        <div class="phase-num">9</div>
+        <div class="phase-label">Phase 9</div>
+        <h4>Deployment &amp; Documentation</h4>
+        <ul>
+          <li>Production Deployment</li>
+          <li>SRS Document</li>
+          <li>API Documentation</li>
+          <li>User Manual</li>
+          <li>Technical Documentation</li>
+          <li>Final Presentation</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Detailed Phase Descriptions -->
+    <h3 class="sub-title">11.1 Phase 1 — Requirement Analysis &amp; Research</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Activity</th><th>Description</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>Problem Identification</td><td>Define the core problem: loss of artisan stories in e-commerce, undervaluation of handmade goods, lack of provenance verification</td><td>Problem statement document</td></tr>
+          <tr><td>Literature Survey</td><td>Research existing academic and industry work on storytelling in e-commerce, artisan marketplace models, provenance systems, and cultural heritage preservation through technology</td><td>Literature survey report</td></tr>
+          <tr><td>User Requirement Analysis</td><td>Gather requirements from artisan and patron perspectives through interviews, surveys, or persona-based analysis</td><td>User requirement specification</td></tr>
+          <tr><td>Competitor Analysis</td><td>Analyze platforms like Etsy, IndiaMART, Gaon Connection, OKHAI — identify gaps in storytelling, provenance, and artisan empowerment</td><td>Competitor analysis matrix</td></tr>
+          <tr><td>Scope Definition</td><td>Define in-scope and out-of-scope features; prioritize using MoSCoW method; finalize 48 FRs and 22 NFRs</td><td>This SRS document</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">11.2 Phase 2 — UI/UX Design</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Activity</th><th>Description</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>Figma Wireframes</td><td>Low-fidelity layouts for all 12+ pages: Landing, Marketplace, Story Page, Artisan Studio, Patron Dashboard, Auth, Cart, Checkout, etc.</td><td>Figma wireframe file</td></tr>
+          <tr><td>High-Fidelity Prototype</td><td>Pixel-accurate designs with real content, images, and interactive flows in Figma</td><td>Figma prototype with interactions</td></tr>
+          <tr><td>Design System</td><td>Define component library: buttons, inputs, cards, badges, tables, navigation, modals — with variants and states</td><td>Figma component library</td></tr>
+          <tr><td>Color Palette</td><td>Earthy, warm palette reflecting handmade authenticity: terracotta, sand, forest green, deep brown, cream — with accessibility-verified contrast ratios</td><td>Color token definitions</td></tr>
+          <tr><td>Typography</td><td>Serif headings (Crimson Pro) + sans-serif body (Source Sans 3) — type scale from 12px to 48px with defined line heights and weights</td><td>Typography scale document</td></tr>
+          <tr><td>User Journey Design</td><td>Map complete journeys: Patron (discover → story → cart → checkout → order tracking) and Artisan (register → story wizard → list products → fulfill orders → analytics)</td><td>Journey maps (Figma or Miro)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">11.3 Phase 3 — Frontend Development</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Activity</th><th>Description</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>React + Vite Setup</td><td>Initialize React 18 project with Vite; configure Tailwind CSS, React Router, Axios, Framer Motion; set up folder structure</td><td>Runnable frontend scaffold</td></tr>
+          <tr><td>Reusable Component Library</td><td>Build 15+ components: Button, Input, Textarea, Select, Badge, Card, Table, Modal, Toast, Tabs, Dropdown, Avatar, Skeleton, etc.</td><td>Component library in `src/components/`</td></tr>
+          <tr><td>Responsive UI</td><td>Implement mobile-first layouts for all pages; test at 320px, 375px, 768px, 1024px, 1440px breakpoints</td><td>All pages responsive</td></tr>
+          <tr><td>Public Pages</td><td>Landing Page (hero, featured artisans, featured products, CTAs), Marketplace (grid + filters), Storytelling Product Page (scroll narrative), Artisan Profile Page</td><td>4 public pages functional</td></tr>
+          <tr><td>Patron Dashboard</td><td>My Orders (list + detail + status timeline), Wishlist, My Reviews, Profile Settings</td><td>Patron dashboard complete</td></tr>
+          <tr><td>Artisan Studio</td><td>Overview (stat cards), Story Wizard (5-step), My Products (CRUD), Orders (incoming + status updates), Analytics (charts)</td><td>Artisan studio complete</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">11.4 Phase 4 — Storytelling &amp; Heritage Experience</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Activity</th><th>Description</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>Documentary Storytelling Module</td><td>Extended narrative sections on product pages: full-screen image transitions, pull quotes, parallax scrolling, ambient text reveals — magazine-style layout</td><td>Immersive story component</td></tr>
+          <tr><td>Heritage Timeline</td><td>Visual vertical/horizontal timeline showing the craft's historical roots, evolution, and cultural significance — populated from artisan's `cultural_heritage` data</td><td>Timeline component with animations</td></tr>
+          <tr><td>Craft Transparency</td><td>Step-by-step visual breakdown of the making process with images at each stage — from raw material to finished product</td><td>Process visualization component</td></tr>
+          <tr><td>Provenance Certificate</td><td>Digital certificate view for each product showing: product name, artisan name, region, materials, craft technique, date, unique certificate ID — designed for print/share</td><td>Certificate component (view + print)</td></tr>
+          <tr><td>Interactive Story Experience</td><td>Scroll-triggered animations (fade-in, slide-in, parallax, scale) using Intersection Observer / Framer Motion; `prefers-reduced-motion` respected</td><td>Animation system integrated</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">11.5 Phase 5 — Backend Development</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Activity</th><th>Description</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>FastAPI Project Setup</td><td>Initialize FastAPI project; configure CORS, middleware, environment variables, project structure (routers, models, schemas, services, utils)</td><td>Runnable backend scaffold</td></tr>
+          <tr><td>REST API Development</td><td>Build CRUD endpoints for: artisans, products, orders, reviews, carts, wishlists, notifications — following RESTful conventions</td><td>20+ API endpoints</td></tr>
+          <tr><td>JWT Authentication</td><td>Implement register, login, logout, token refresh endpoints; password hashing with bcrypt; JWT access + refresh token pair</td><td>Auth system with tokens</td></tr>
+          <tr><td>Role-Based Access Control</td><td>Middleware/dependency that enforces role-based access: artisan-only, patron-only, admin-only, authenticated-only endpoints</td><td>RBAC middleware</td></tr>
+          <tr><td>API Documentation (Swagger)</td><td>Auto-generate interactive API docs via FastAPI's built-in Swagger UI and ReDoc; add response models, error schemas, examples</td><td>Swagger UI at `/docs`</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">11.6 Phase 6 — Database Design</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Activity</th><th>Description</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>MySQL Database</td><td>Create MySQL database; configure connection pooling; set character set to utf8mb4 for emoji/multi-language support</td><td>Database instance configured</td></tr>
+          <tr><td>SQLAlchemy ORM</td><td>Define all SQLAlchemy models: User, Artisan, Product, Order, OrderItem, Cart, CartItem, Review, Wishlist, Notification — with relationships and constraints</td><td>ORM model definitions</td></tr>
+          <tr><td>Pydantic Schemas</td><td>Define request/response schemas for every API endpoint: Create, Update, Response variants with validation rules</td><td>Schema definitions</td></tr>
+          <tr><td>Alembic Migrations</td><td>Initialize Alembic; generate initial migration from models; create seed data migration with 6 artisans, 18 products, 12 orders, 8 reviews</td><td>Migration scripts + seed data</td></tr>
+          <tr><td>Relational Data Model</td><td>Document ER diagram: User 1:1 Artisan, Artisan 1:N Product, Product 1:N OrderItem, User 1:N Order, Product 1:N Review, User 1:N Wishlist</td><td>ER diagram documentation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">11.7 Phase 7 — Commerce Module &amp; System Integration</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Activity</th><th>Description</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>Shopping Cart</td><td>Backend cart CRUD + frontend cart page; add/remove/update quantities; real-time total; localStorage fallback for unauthenticated users</td><td>Full cart flow</td></tr>
+          <tr><td>Wishlist</td><td>Add/remove products to wishlist; wishlist page in Patron Dashboard; move to cart functionality</td><td>Wishlist feature</td></tr>
+          <tr><td>Order Management</td><td>Order creation (denormalized items), status updates (Placed → Shipped → Delivered → Cancelled), order history, detail views for both patron and artisan</td><td>Complete order lifecycle</td></tr>
+          <tr><td>Notifications</td><td>In-app notification system: order placed, order shipped, order delivered, new review — stored in database, fetched on dashboard load</td><td>Notification system</td></tr>
+          <tr><td>Frontend ↔ Backend Integration</td><td>Replace all localStorage/mock data with real API calls via Axios; configure JWT interceptor for automatic token attachment and refresh; handle loading states, errors, and empty states</td><td>Fully integrated application</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">11.8 Phase 8 — Testing, QA &amp; UX Enhancement</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Activity</th><th>Description</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>Frontend QA</td><td>Manual testing of all 48 FRs; verify every page at 320px and 1440px; test keyboard navigation; verify all animations respect `prefers-reduced-motion`</td><td>FR verification checklist</td></tr>
+          <tr><td>Backend API Testing</td><td>Test all API endpoints: valid requests, invalid inputs, missing auth, wrong role, edge cases; verify error responses match schema</td><td>API test results</td></tr>
+          <tr><td>Responsive Testing</td><td>Device testing on real phones (Android + iOS) and tablets; verify touch targets ≥44px, no horizontal scroll, readable text without zoom</td><td>Device test report</td></tr>
+          <tr><td>Performance Optimization</td><td>Lighthouse audit (target Performance > 80, Accessibility > 85); optimize images (WebP), code-split routes, lazy-load below-fold content, inline critical CSS</td><td>Lighthouse reports</td></tr>
+          <tr><td>Bug Fixing</td><td>Triage and fix all bugs found during QA; categorize by severity (critical/high/medium/low); re-verify fixes</td><td>Bug tracker + fixes</td></tr>
+          <tr><td>UX Enhancement</td><td>Improve micro-interactions, loading states, error messages, empty states, onboarding hints based on QA findings</td><td>Polished UX</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-title">11.9 Phase 9 — Deployment, Documentation &amp; Final Presentation</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Activity</th><th>Description</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>Production Deployment</td><td>Deploy frontend to Vercel/Netlify; deploy backend to Render/Railway; configure MySQL on PlanetScale/AWS RDS; set environment variables, CORS, CDN</td><td>Live production URLs</td></tr>
+          <tr><td>SRS Document</td><td>Finalize this SRS document with all sections complete — the deliverable you are reading now</td><td>This PDF</td></tr>
+          <tr><td>API Documentation</td><td>Ensure Swagger/ReDoc is complete with all endpoints documented, request/response examples, error codes</td><td>Swagger UI at production URL</td></tr>
+          <tr><td>User Manual</td><td>Step-by-step guide for artisans (how to create story, list products, manage orders) and patrons (how to browse, purchase, track orders, write reviews)</td><td>User manual PDF</td></tr>
+          <tr><td>Technical Documentation</td><td>Architecture overview, folder structure, setup instructions, tech stack justification, data schema, deployment guide — in README.md and docs/</td><td>README + docs/ folder</td></tr>
+          <tr><td>Final Presentation</td><td>10–15 minute presentation: problem statement, solution walkthrough (live demo), architecture highlights, challenges faced, future roadmap</td><td>Slides + live demo</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Phase Dependency Summary -->
+    <h3 class="sub-title">11.10 Phase Dependency &amp; Flow Summary</h3>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>Phase</th><th>Depends On</th><th>Can Parallel With</th><th>Key Gate (Must Complete Before Next)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>1. Requirement Analysis</strong></td><td>—</td><td>—</td><td>SRS document finalized with all FRs/NFRs</td></tr>
+          <tr><td><strong>2. UI/UX Design</strong></td><td>Phase 1</td><td>—</td><td>Figma prototype approved; design tokens exported</td></tr>
+          <tr><td><strong>3. Frontend Development</strong></td><td>Phase 2</td><td>Phase 5, Phase 6</td><td>All pages built with mock data; component library complete</td></tr>
+          <tr><td><strong>4. Storytelling &amp; Heritage</strong></td><td>Phase 3</td><td>—</td><td>Story page, timeline, provenance certificate functional</td></tr>
+          <tr><td><strong>5. Backend Development</strong></td><td>Phase 1</td><td>Phase 3, Phase 6</td><td>All API endpoints working; Swagger docs complete</td></tr>
+          <tr><td><strong>6. Database Design</strong></td><td>Phase 1</td><td>Phase 3, Phase 5</td><td>Models, migrations, and seed data deployed</td></tr>
+          <tr><td><strong>7. Commerce &amp; Integration</strong></td><td>Phase 3, Phase 5, Phase 6</td><td>—</td><td>Frontend fully wired to backend; cart, orders, wishlist working end-to-end</td></tr>
+          <tr><td><strong>8. Testing &amp; QA</strong></td><td>Phase 4, Phase 7</td><td>—</td><td>All 48 FRs pass; Lighthouse scores met; no critical bugs</td></tr>
+          <tr><td><strong>9. Deployment &amp; Docs</strong></td><td>Phase 8</td><td>—</td><td>Live URL accessible; all documentation delivered; presentation ready</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="highlight-box">
+      <strong>Parallel Execution Strategy:</strong> Phases 3 (Frontend), 5 (Backend), and 6 (Database) can be developed in parallel after Phase 2 (Design) and Phase 1 (Requirements) are complete. Frontend uses mock data initially; Phase 7 (Integration) connects everything. This reduces the critical path from 9 sequential phases to approximately 5 sequential blocks.
+    </div>
+  </div>
+
+  <!-- ══ SECTION 12 — Future Enhancements (was 11) ══ -->
+  <div class="srs-section break-before">
+    <div class="section-number">Section 12</div>
+    <h2 class="section-title">Future Enhancements</h2>
+    <div class="srs-table-wrapper">
+      <table>
+        <thead><tr><th>ID</th><th>Enhancement</th><th>Description</th><th>Priority</th></tr></thead>
+        <tbody>
+          <tr><td>E-01</td><td>Multi-language Support</td><td>Interface and content in regional languages (Hindi, Tamil, Bengali, etc.)</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>E-02</td><td>AI-Assisted Story Generation</td><td>Suggest story text for artisans based on craft type, region, and brief inputs</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>E-03</td><td>Voice-Narrated Story Pages</td><td>Audio narration of artisan stories with play/pause controls</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>E-04</td><td>Video-Based Product Storytelling</td><td>Support for video uploads showing craft process and artisan interviews</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>E-05</td><td>AR Product Preview</td><td>Augmented reality view of products in buyer's physical space</td><td><span class="badge badge-low">Low</span></td></tr>
+          <tr><td>E-06</td><td>Blockchain Provenance Verification</td><td>Immutable provenance records on a blockchain for authenticity verification</td><td><span class="badge badge-low">Low</span></td></tr>
+          <tr><td>E-07</td><td>Personalized Recommendations</td><td>ML-based product suggestions based on browsing history and purchase patterns</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>E-08</td><td>Advanced Analytics Dashboard</td><td>Deeper insights: revenue trends, top products, buyer demographics, conversion funnels</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>E-09</td><td>Native Mobile Applications</td><td>Dedicated iOS and Android apps with offline support and push notifications</td><td><span class="badge badge-low">Low</span></td></tr>
+          <tr><td>E-10</td><td>Payment Gateway Integration</td><td>Real payment processing (UPI, cards, net banking)</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>E-11</td><td>Shipping &amp; Logistics Integration</td><td>Automated shipping calculation, label generation, and tracking</td><td><span class="badge badge-high">High</span></td></tr>
+          <tr><td>E-12</td><td>Inventory Management</td><td>Track stock levels, low-stock alerts, and variant management</td><td><span class="badge badge-medium">Medium</span></td></tr>
+          <tr><td>E-13</td><td>Social Sharing &amp; Embeds</td><td>Shareable product story links and embeddable widgets for blogs/social media</td><td><span class="badge badge-low">Low</span></td></tr>
+          <tr><td>E-14</td><td>Artisan Community Forum</td><td>Discussion space for artisans to share techniques, ask questions, and collaborate</td><td><span class="badge badge-low">Low</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="doc-footer">
+    <p><strong>END OF DOCUMENT</strong></p>
+    <p>GLIMMER — Version 4.0 (Condensed) — 48 Functional Requirements (FR-1.1–11.4), 22 Non-Functional Requirements (NFR-01–22), 5 Data Entities, 9 Development Phases, 10 Deliverables, 14 Future Enhancements</p>
+    <p>Prepared following IEEE 830 / ISO/IEC/IEEE 29148</p>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  var btn=document.getElementById('btnDownload'),status=document.getElementById('libStatus'),libLoaded=false;
+  function tryLoad(urls,i){
+    if(i>=urls.length){status.textContent='html2pdf.js unavailable — use Print button';status.className='lib-status fail';btn.title='Library failed to load. Use "Print / Save as PDF" instead.';return}
+    var s=document.createElement('script');s.src=urls[i];
+    s.onload=function(){libLoaded=true;status.textContent='html2pdf.js ready';status.className='lib-status ok';btn.disabled=false;btn.title='Download as PDF'};
+    s.onerror=function(){tryLoad(urls,i+1)};document.head.appendChild(s);
+  }
+  tryLoad(['https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js','https://unpkg.com/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js','https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js'],0);
+  window.handleDownload=function(){
+    if(!libLoaded||typeof html2pdf==='undefined'){showToast('PDF library not loaded. Use "Print / Save as PDF" button.','error');return}
+    btn.disabled=true;btn.classList.add('loading');btn.innerHTML='<i class="fa-solid fa-spinner"></i> Generating...';showToast('Generating PDF — this may take 15–30 seconds...','info');
+    var el=document.getElementById('pdf-content'),opt={margin:[10,12,10,12],filename:'GLIMMER_SRS_v4.0.pdf',image:{type:'jpeg',quality:0.95},html2canvas:{scale:1.5,useCORS:true,letterRendering:true,logging:false,allowTaint:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],before:'.break-before',avoid:['table','.fr-block','.code-block','.srs-table-wrapper','.phase-card']}};
+    html2pdf().set(opt).from(el).outputPdf('blob').then(function(blob){
+      var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='GLIMMER_SRS_v4.0.pdf';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},1000);onSuccess();
+    }).catch(function(){
+      showToast('Retrying with alternate method...','info');
+      html2pdf().set(opt).from(el).save().then(onSuccess).catch(onFail);
+    });
+  };
+  function onSuccess(){btn.classList.remove('loading');btn.innerHTML='<i class="fa-solid fa-check"></i> Downloaded';btn.disabled=false;showToast('PDF downloaded successfully!','success');setTimeout(function(){btn.innerHTML='<i class="fa-solid fa-download"></i> Download PDF'},3000)}
+  function onFail(){btn.classList.remove('loading');btn.innerHTML='<i class="fa-solid fa-download"></i> Download PDF';btn.disabled=false;showToast('Download failed. Use "Print / Save as PDF" button instead.','error');setTimeout(openFallback,1500)}
+  window.showToast=function(m,t){var e=document.getElementById('toast');e.className='toast '+t;e.innerHTML='<i class="fa-solid '+(t==='success'?'fa-circle-check':t==='error'?'fa-circle-xmark':'fa-circle-info')+'"></i> '+m;void e.offsetWidth;e.classList.add('visible');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('visible')},5000)};
+  window.openFallback=function(){document.getElementById('fallbackPanel').classList.add('open')};
+  window.closeFallback=function(){document.getElementById('fallbackPanel').classList.remove('open')};
+})();
+</script>
+
+</body>
+</html>
