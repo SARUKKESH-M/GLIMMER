@@ -1,4 +1,6 @@
 // GLIMMER Master Heritage Visual Assets — Authentic Tamil Nadu Documentary Photography
+import heroHema from '../assets/images/hero/hero-hema.png';
+import thanjavurSaraswati from '../assets/images/products/thanjavur-saraswati.png';
 
 export const HERITAGE_ASSETS = {
   // Master Artisan Portraits (Consistent Visual Identity)
@@ -6,8 +8,8 @@ export const HERITAGE_ASSETS = {
   ARTISAN_HEMA: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=600&q=80', // Master Artist Hema in Thanjavur studio
 
   // Craft Process & Workshop Imagery
-  THANJAVUR_HERO_GOLD: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=1200&q=80',
-  THANJAVUR_PAINTING: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80',
+  THANJAVUR_HERO_GOLD: heroHema,
+  THANJAVUR_PAINTING: thanjavurSaraswati,
   THANJAVUR_PALACE_WORKSHOP: 'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=1000&q=80',
   
   SWAMIMALAI_BRONZE: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80',

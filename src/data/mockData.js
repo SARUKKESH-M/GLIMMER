@@ -1,4 +1,5 @@
 // GLIMMER Master Seed Data — Vision 2.0 (Storytelling First, Commerce Second)
+import thanjavurSaraswati from '../assets/images/products/thanjavur-saraswati.png';
 
 export const ARTISANS = [
   {
@@ -55,9 +56,9 @@ export const PRODUCTS = [
     currency: 'INR',
     giCertified: true,
     giCertificateNo: 'GI-TN-PT-002',
-    image: 'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80',
+    image: thanjavurSaraswati,
     gallery: [
-      'https://images.unsplash.com/photo-1579783902614-a3fb3927b675?auto=format&fit=crop&w=800&q=80',
+      thanjavurSaraswati,
       'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?auto=format&fit=crop&w=800&q=80',
     ],
     dimensions: '24 x 18 inches',
