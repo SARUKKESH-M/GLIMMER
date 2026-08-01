@@ -14,6 +14,9 @@ from app.middleware.error_handler import (
 )
 from fastapi import HTTPException
 
+from app.database.base import Base
+from app.database.database import engine
+
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
@@ -22,6 +25,14 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc",
 )
+
+@app.on_event("startup")
+def startup_db_init():
+    try:
+        Base.metadata.create_all(bind=engine)
+        logger.info("Database tables initialized successfully.")
+    except Exception as e:
+        logger.warning(f"Database table initialization warning: {e}")
 
 # Configure CORS Middleware
 if settings.BACKEND_CORS_ORIGINS:
