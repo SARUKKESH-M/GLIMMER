@@ -1,0 +1,131 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font-family: var(--font-family-body);
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-md);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  border: 1px solid transparent;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-gold-dark);
+  outline-offset: 2px;
+}
+
+/* Sizes */
+.sm {
+  padding: 0.375rem 0.75rem;
+  font-size: var(--font-xs);
+}
+
+.md {
+  padding: 0.625rem 1.25rem;
+  font-size: var(--font-sm);
+}
+
+.lg {
+  padding: 0.875rem 1.75rem;
+  font-size: var(--font-base);
+}
+
+/* Variants */
+.primary {
+  background-color: var(--color-primary-dark);
+  color: #FFFFFF;
+}
+
+.primary:hover:not(:disabled) {
+  background-color: var(--color-primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.primary:active:not(:disabled) {
+  transform: translateY(0);
+  background-color: #2D1A0E;
+}
+
+.secondary {
+  background-color: var(--color-gold);
+  color: var(--color-primary-dark);
+}
+
+.secondary:hover:not(:disabled) {
+  background-color: var(--color-gold-dark);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-gold);
+}
+
+.outline {
+  background-color: transparent;
+  border-color: var(--color-primary-dark);
+  color: var(--color-primary-dark);
+}
+
+.outline:hover:not(:disabled) {
+  background-color: var(--color-bg-warm);
+}
+
+.ghost {
+  background-color: transparent;
+  color: var(--color-primary-dark);
+}
+
+.ghost:hover:not(:disabled) {
+  background-color: var(--color-bg-warm);
+}
+
+.icon {
+  padding: 0.5rem;
+  border-radius: var(--radius-full);
+}
+
+.fab {
+  padding: 1rem;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-lg);
+  background-color: var(--color-primary-dark);
+  color: var(--color-gold);
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 90;
+}
+
+.fab:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: var(--shadow-xl);
+}
+
+/* States */
+.disabled, .btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.spinner {
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,21 @@
+.priceContainer {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-family: var(--font-family-body);
+}
+
+.price {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-dark);
+}
+
+.sm { font-size: var(--font-sm); }
+.md { font-size: var(--font-lg); }
+.lg { font-size: var(--font-2xl); }
+
+.currency {
+  font-size: 0.85em;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}

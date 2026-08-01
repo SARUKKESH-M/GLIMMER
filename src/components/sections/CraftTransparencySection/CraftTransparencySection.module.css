@@ -1,0 +1,94 @@
+.section {
+  padding: var(--space-16) var(--space-4);
+  background-color: var(--color-bg-warm);
+  border-top: 1px solid var(--color-border-gold);
+  border-bottom: 1px solid var(--color-border-gold);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-8);
+}
+
+.card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  padding: var(--space-6);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  transition: transform var(--transition-normal), box-shadow var(--transition-normal), border-color var(--transition-normal);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-gold);
+}
+
+.iconBox {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  background-color: var(--color-gold-light);
+  color: var(--color-primary-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 0.25rem;
+}
+
+.stepTag {
+  font-size: var(--font-2xs);
+  font-weight: bold;
+  letter-spacing: var(--letter-spacing-wider);
+  color: var(--color-gold-dark);
+  text-transform: uppercase;
+}
+
+.cardTitle {
+  font-family: var(--font-family-display);
+  font-size: var(--font-lg);
+  color: var(--color-primary-dark);
+}
+
+.cardDesc {
+  font-size: var(--font-xs);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-relaxed);
+}
+
+.impactBanner {
+  margin-top: var(--space-12);
+  background-color: var(--color-primary-dark);
+  color: var(--color-text-light);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8) var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  box-shadow: var(--shadow-xl);
+}
+
+.impactText {
+  max-width: 600px;
+}
+
+.impactHeadline {
+  font-family: var(--font-family-display);
+  font-size: var(--font-2xl);
+  color: var(--color-gold-light);
+  margin-bottom: 0.5rem;
+}
+
+.impactDesc {
+  font-size: var(--font-xs);
+  color: var(--color-border);
+  line-height: var(--line-height-relaxed);
+}

@@ -1,0 +1,11 @@
+.buyerContainer {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-parchment);
+}
+
+.buyerMain {
+  flex: 1;
+  width: 100%;
+}

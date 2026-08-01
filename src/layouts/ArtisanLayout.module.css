@@ -1,0 +1,11 @@
+.artisanContainer {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-warm);
+}
+
+.artisanMain {
+  flex: 1;
+  width: 100%;
+}
