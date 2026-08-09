@@ -122,21 +122,6 @@ uvicorn app.main:app --reload
 
 ---
 
-## ⚙️ Environment Variables
-
-Create a `.env` file in the `backend/` directory:
-
-```env
-PROJECT_NAME="GLIMMER API"
-SECRET_KEY="your-super-secret-jwt-key"
-ALGORITHM="HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES=1440
-DATABASE_URL="sqlite+aiosqlite:///./glimmer.db"
-CORS_ORIGINS="http://localhost:5173,http://localhost:3000"
-```
-
----
-
 ## 📂 Folder Structure
 
 ```
